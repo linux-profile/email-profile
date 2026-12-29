@@ -1,8 +1,13 @@
+from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import patch
 
 from email_profile.core.types import IMAPHost
-from email_profile.providers import KNOWN_PROVIDERS, resolve_imap_host
+from email_profile.providers import (
+    KNOWN_PROVIDERS,
+    _lookup_mx,
+    resolve_imap_host,
+)
 
 
 class TestResolveImapHost(TestCase):
@@ -10,6 +15,25 @@ class TestResolveImapHost(TestCase):
         self.assertEqual(
             resolve_imap_host("a@gmail.com"),
             KNOWN_PROVIDERS["gmail.com"],
+        )
+
+    def test_freemail_known_domain(self):
+        host = resolve_imap_host("user@mail.freecustomdomain.email")
+        self.assertEqual(
+            host, IMAPHost("mail.freecustomdomain.email", port=993, ssl=True)
+        )
+
+    def test_freemail_custom_domain_mx(self):
+        answer = SimpleNamespace(
+            preference=10, exchange="Mail.FreeCustomDomain.Email."
+        )
+        with patch(
+            "email_profile.providers.dns.resolver.resolve",
+            return_value=[answer],
+        ):
+            host = _lookup_mx("example.com")
+        self.assertEqual(
+            host, IMAPHost("mail.freecustomdomain.email", port=993, ssl=True)
         )
 
     def test_unknown_falls_back_to_imap_dot_domain(self):

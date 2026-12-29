@@ -35,6 +35,13 @@ def _mx(exchange: str, preference: int = 10):
 
 
 class TestKnownProviders(TestCase):
+    def test_freemail_known_domain(self):
+        host = resolve_smtp_host("user@mail.freecustomdomain.email")
+        self.assertEqual(host.host, "mail.freecustomdomain.email")
+        self.assertEqual(host.port, 465)
+        self.assertTrue(host.ssl)
+        self.assertFalse(host.starttls)
+
     def test_gmail(self):
         host = resolve_smtp_host("user@gmail.com")
         self.assertEqual(host.host, "smtp.gmail.com")
@@ -154,6 +161,17 @@ class TestSrvLookup(TestCase):
 
 
 class TestMxLookup(TestCase):
+    def test_freemail_custom_domain_mx(self):
+        with patch(
+            "email_profile.providers.dns.resolver.resolve",
+            return_value=[_mx("Mail.FreeCustomDomain.Email.")],
+        ):
+            host = _lookup_smtp_mx("example.com")
+        self.assertEqual(host.host, "mail.freecustomdomain.email")
+        self.assertEqual(host.port, 465)
+        self.assertTrue(host.ssl)
+        self.assertFalse(host.starttls)
+
     def test_mx_returns_none_without_dns(self):
         with patch("email_profile.providers._HAS_DNS", False):
             self.assertIsNone(_lookup_smtp_mx("example.com"))
