@@ -110,6 +110,14 @@ Every commit must follow the format:
 - [ ] No new warnings introduced
 - [ ] Documentation updated (if applicable)
 
+## Releasing
+
+1. Add the version section to `CHANGELOG.md` on a branch and merge it into `develop`.
+2. Fast-forward `master` to `develop`.
+3. Publish a GitHub release `vX.Y.Z` targeting `master`. The publish workflow updates the version files, runs the checks and uploads the package to PyPI.
+4. Merge `master` back into `develop` to keep the version files in sync.
+5. Publish the documentation with `mkdocs gh-deploy`.
+
 ## Code Quality
 
 ### Linting & Formatting

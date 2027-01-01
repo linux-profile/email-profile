@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.3.0
+
+### What's Changed
+
+- [📦 PyPI - Build 1.3.0](https://github.com/linux-profile/email-profile/releases/tag/v1.3.0)
+- [📌 v1.3.0: Discover Free Custom Domain Email accounts](https://github.com/linux-profile/email-profile/issues/110)
+- [⚙️ Discover Freemail accounts from their shared MX hostname](https://github.com/linux-profile/email-profile/issues/108)
+
+**Full Changelog**: https://github.com/linux-profile/email-profile/compare/v1.2.0...v1.3.0
+
 ## v1.2.0
 
 ### What's Changed
