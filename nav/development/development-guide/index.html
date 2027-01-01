@@ -2895,6 +2895,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#releasing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Releasing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#code-quality" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3139,6 +3150,17 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#releasing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Releasing
+      
+    </span>
+  </a>
   
 </li>
       
@@ -3425,6 +3447,14 @@ gitGraph
 <li>[ ] No new warnings introduced</li>
 <li>[ ] Documentation updated (if applicable)</li>
 </ul>
+<h2 id="releasing">Releasing<a class="headerlink" href="#releasing" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Add the version section to <code>CHANGELOG.md</code> on a branch and merge it into <code>develop</code>.</li>
+<li>Fast-forward <code>master</code> to <code>develop</code>.</li>
+<li>Publish a GitHub release <code>vX.Y.Z</code> targeting <code>master</code>. The publish workflow updates the version files, runs the checks and uploads the package to PyPI.</li>
+<li>Merge <code>master</code> back into <code>develop</code> to keep the version files in sync.</li>
+<li>Publish the documentation with <code>mkdocs gh-deploy</code>.</li>
+</ol>
 <h2 id="code-quality">Code Quality<a class="headerlink" href="#code-quality" title="Permanent link">&para;</a></h2>
 <h3 id="linting-formatting">Linting &amp; Formatting<a class="headerlink" href="#linting-formatting" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span id="__span-4-1">ruff<span class="w"> </span>check<span class="w"> </span>.
