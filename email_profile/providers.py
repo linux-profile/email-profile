@@ -29,6 +29,8 @@ class ProviderResolutionError(RuntimeError):
     """Raised when no IMAP host can be discovered for an address."""
 
 
+_FREEMAIL_HOST = "mail.freecustomdomain.email"
+
 KNOWN_PROVIDERS: dict[str, IMAPHost] = {
     "gmail.com": IMAPHost("imap.gmail.com"),
     "googlemail.com": IMAPHost("imap.gmail.com"),
@@ -45,6 +47,7 @@ KNOWN_PROVIDERS: dict[str, IMAPHost] = {
     "zoho.com": IMAPHost("imap.zoho.com"),
     "hostinger.com": IMAPHost("imap.hostinger.com"),
     "fastmail.com": IMAPHost("imap.fastmail.com"),
+    _FREEMAIL_HOST: IMAPHost(_FREEMAIL_HOST),
     "protonmail.com": IMAPHost("127.0.0.1", port=1143, ssl=False),
     "pm.me": IMAPHost("127.0.0.1", port=1143, ssl=False),
     "aol.com": IMAPHost("imap.aol.com"),
@@ -130,6 +133,8 @@ def _lookup_mx(domain: str) -> Optional[IMAPHost]:
         return None
     for rdata in sorted(answers, key=lambda r: r.preference):
         host = str(rdata.exchange).rstrip(".").lower()
+        if host == _FREEMAIL_HOST:
+            return KNOWN_PROVIDERS[host]
         for hint, imap in MX_HINTS:
             if hint in host:
                 return imap
@@ -161,6 +166,7 @@ def resolve_imap_host(address: str) -> IMAPHost:
 
 
 KNOWN_SMTP_PROVIDERS: dict[str, SMTPHost] = {
+    _FREEMAIL_HOST: SMTPHost(_FREEMAIL_HOST),
     "gmail.com": SMTPHost("smtp.gmail.com"),
     "googlemail.com": SMTPHost("smtp.gmail.com"),
     "outlook.com": SMTPHost(
@@ -252,6 +258,8 @@ def _lookup_smtp_mx(domain: str) -> Optional[SMTPHost]:
         return None
     for rdata in sorted(answers, key=lambda r: r.preference):
         host = str(rdata.exchange).rstrip(".").lower()
+        if host == _FREEMAIL_HOST:
+            return KNOWN_SMTP_PROVIDERS[host]
         for hint, smtp in SMTP_MX_HINTS:
             if hint in host:
                 return smtp

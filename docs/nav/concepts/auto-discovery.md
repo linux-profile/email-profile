@@ -30,6 +30,7 @@ Email-profile automatically detects the IMAP and SMTP server for your email addr
 | <img src="https://raw.githubusercontent.com/linux-profile/email-profile/develop/docs/assets/icons/ovh.svg" width="16"> | OVH | ssl0.ovh.net |
 | <img src="https://raw.githubusercontent.com/linux-profile/email-profile/develop/docs/assets/icons/ionos.svg" width="16"> | Ionos (1&1) | imap.ionos.com |
 | <img src="https://raw.githubusercontent.com/linux-profile/email-profile/develop/docs/assets/icons/email.svg" width="16"> | Fastmail | imap.fastmail.com |
+| <img src="https://raw.githubusercontent.com/linux-profile/email-profile/develop/docs/assets/icons/email.svg" width="16"> | [Free Custom Domain Email](https://freecustomdomain.email/) | mail.freecustomdomain.email |
 | <img src="https://raw.githubusercontent.com/linux-profile/email-profile/develop/docs/assets/icons/email.svg" width="16"> | Rackspace | secure.emailsrvr.com |
 | <img src="https://raw.githubusercontent.com/linux-profile/email-profile/develop/docs/assets/icons/email.svg" width="16"> | Titan | imap.titan.email |
 | <img src="https://raw.githubusercontent.com/linux-profile/email-profile/develop/docs/assets/icons/email.svg" width="16"> | Locaweb | imap.locaweb.com.br |
@@ -38,6 +39,8 @@ Email-profile automatically detects the IMAP and SMTP server for your email addr
 | <img src="https://raw.githubusercontent.com/linux-profile/email-profile/develop/docs/assets/icons/email.svg" width="16"> | Terra | imap.terra.com.br |
 
 Any server with proper DNS SRV or MX records is also detected automatically.
+
+For Free Custom Domain Email, use the full mailbox address and a mail app password created under **Mail apps**. The provider uses implicit TLS on IMAP port 993 and SMTP port 465.
 
 ## Usage
 
