@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.3.1
+
+### What's Changed
+
+- [📦 PyPI - Build 1.3.1](https://github.com/linux-profile/email-profile/releases/tag/v1.3.1)
+- [📌 v1.3.1: Patch filelock Dependabot alerts](https://github.com/linux-profile/email-profile/issues/115)
+- [⚠️ Patch filelock Dependabot alerts](https://github.com/linux-profile/email-profile/issues/112)
+
+**Full Changelog**: https://github.com/linux-profile/email-profile/compare/v1.3.0...v1.3.1
+
 ## v1.3.0
 
 ### What's Changed
