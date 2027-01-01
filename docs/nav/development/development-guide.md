@@ -113,9 +113,9 @@ Every commit must follow the format:
 ## Releasing
 
 1. Add the version section to `CHANGELOG.md` on a branch and merge it into `develop`.
-2. Fast-forward `master` to `develop`.
-3. Publish a GitHub release `vX.Y.Z` targeting `master`. The publish workflow updates the version files, runs the checks and uploads the package to PyPI.
-4. Merge `master` back into `develop` to keep the version files in sync.
+2. Promote `develop` to `master` through a pull request.
+3. Create the release `vX.Y.Z` from `master` on the Action Platform.
+4. Deploy that release. The platform starts the publish workflow with `workflow_dispatch`, and the workflow uploads the package to PyPI.
 5. Publish the documentation with `mkdocs gh-deploy`.
 
 ## Code Quality
