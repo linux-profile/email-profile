@@ -12,10 +12,11 @@ from typing import TYPE_CHECKING, Optional
 from rich.progress import Progress
 
 from email_profile.clients.imap.client import ImapClient
-from email_profile.clients.imap.fetch import Fetch
+from email_profile.clients.imap.fetch import F, Fetch
 from email_profile.clients.imap.mailbox import MailBox, _quote
 from email_profile.clients.imap.parser import (
     EmailParser,
+    FetchParser,
     SearchParser,
 )
 from email_profile.core.status import Status
@@ -217,7 +218,30 @@ def _server_message_ids(client: object, mailbox_name: str) -> set[str]:
     if search.is_empty():
         return ids
 
-    msg_ids = Fetch.fetch_message_ids(client, search.uids())
+    uids = search.uids()
+    msg_ids = Fetch.fetch_message_ids(client, uids)
     ids.update(msg_ids.values())
+
+    anonymous = [uid for uid in uids if uid not in msg_ids]
+    ids.update(_content_ids(client, anonymous))
+
+    return ids
+
+
+def _content_ids(
+    client: object, uids: list[str], chunk_size: int = 100
+) -> set[str]:
+    ids: set[str] = set()
+
+    for start in range(0, len(uids), chunk_size):
+        group = ",".join(uids[start : start + chunk_size])
+        status, fetched = client.uid("fetch", group, F.body_peek().mount())
+
+        if status != "OK":
+            continue
+
+        ids.update(
+            entry.message_id for entry in FetchParser.iter_entries(fetched)
+        )
 
     return ids

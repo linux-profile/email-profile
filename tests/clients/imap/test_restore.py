@@ -1,6 +1,7 @@
 """Tests for Restore.restore_mailbox (single-mailbox path)."""
 
 import tempfile
+from hashlib import sha256
 from pathlib import Path
 from unittest import TestCase
 from unittest.mock import patch
@@ -137,3 +138,23 @@ class TestServerMessageIds(_RestoreTest):
         self.fake.uid.side_effect = lambda *_a, **_kw: ("OK", [b""])
         ids = _server_message_ids(self.app._session.client, "INBOX")
         self.assertEqual(ids, set())
+
+    def test_includes_content_hash_for_message_without_id(self):
+        body = b"From: a@example.com\r\n\r\nHi.\r\n"
+
+        def side(command, *args):
+            cmd = command.upper()
+
+            if cmd == "SEARCH":
+                return ("OK", [b"1"])
+
+            if "HEADER.FIELDS" in args[-1]:
+                return ("OK", [(b"1 (UID 1 BODY[HEADER] {2}", b"\r\n"), b")"])
+
+            return ("OK", [(b"1 (UID 1 BODY[] {%d}" % len(body), body), b")"])
+
+        self.fake.uid.side_effect = side
+
+        ids = _server_message_ids(self.app._session.client, "INBOX")
+
+        self.assertEqual(ids, {sha256(body).hexdigest()})
