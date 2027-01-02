@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.4.1 — 2027-01-02
+
+### Bug Fixes
+- **mcp:** declare the current version in the manifests (#143)
+- **sync:** deduplicate messages without Message-ID by content (#142)
+- **parser:** unfold long header values (#141)
+- **email:** accept storage in from_env (#140)
+
+### Chores
+- **mcp:** declare 1.4.1 in the manifests (#144)
+
 ## v1.4.0 — 2027-01-02
 
 ### Features
