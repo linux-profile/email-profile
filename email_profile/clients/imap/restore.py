@@ -19,6 +19,7 @@ from email_profile.clients.imap.parser import (
     FetchParser,
     SearchParser,
 )
+from email_profile.clients.imap.pool import ImapClientPool
 from email_profile.core.status import Status
 
 if TYPE_CHECKING:
@@ -61,16 +62,8 @@ class Restore:
             task = None
 
             for attempt in range(retries):
-                session = ImapClient(
-                    server=self._session.server,
-                    user=self._session.user,
-                    password=self._session.password,
-                    port=self._session.port,
-                    ssl=self._session.ssl,
-                )
-
                 try:
-                    session.connect()
+                    session = pool.get()
                 except Exception as exc:
                     if attempt < retries - 1:
                         time.sleep(2**attempt)
@@ -107,6 +100,8 @@ class Restore:
 
                     return result["uploaded"]
                 except Exception as exc:
+                    pool.discard()
+
                     if attempt < retries - 1:
                         time.sleep(2**attempt)
                         continue
@@ -118,19 +113,18 @@ class Restore:
                             f"  [red]✗[/] {box_name} — restore failed: {exc}"
                         )
                     return 0
-                finally:
-                    session.close()
 
             return 0
 
         with (
             progress,
+            ImapClientPool(self._session) as pool,
             ThreadPoolExecutor(
                 max_workers=min(max_workers, len(ids_by_mailbox))
-            ) as pool,
+            ) as workers,
         ):
             futures = {
-                pool.submit(restore_one, box_name, msg_ids): box_name
+                workers.submit(restore_one, box_name, msg_ids): box_name
                 for box_name, msg_ids in ids_by_mailbox.items()
             }
             for future in as_completed(futures):
