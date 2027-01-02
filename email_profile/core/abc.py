@@ -60,6 +60,19 @@ class StorageABC(ABC):
     @abstractmethod
     def uids(self, mailbox: str) -> set[str]: ...
 
+    def index(self, mailbox: Optional[str] = None) -> list[tuple[str, str]]:
+        """List (message_id, mailbox) pairs of the stored emails.
+
+        Backends should override it to avoid loading every message.
+        """
+        rows = (self.get(message_id) for message_id in self.ids())
+
+        return [
+            (row.message_id, row.mailbox)
+            for row in rows
+            if row is not None and (not mailbox or row.mailbox == mailbox)
+        ]
+
 
 class ImapClientABC(ABC):
     """Contract for an IMAP connection manager."""

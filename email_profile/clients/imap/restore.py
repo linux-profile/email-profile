@@ -45,14 +45,8 @@ class Restore:
 
         ids_by_mailbox: dict[str, list[str]] = {}
 
-        for message_id in storage.ids():
-            raw = storage.get(message_id)
-            if raw is None or not raw.file:
-                continue
-            if mailbox and raw.mailbox != mailbox:
-                continue
-            ids_by_mailbox.setdefault(raw.mailbox, []).append(message_id)
-            del raw
+        for message_id, box_name in storage.index(mailbox):
+            ids_by_mailbox.setdefault(box_name, []).append(message_id)
 
         if not ids_by_mailbox:
             return 0
