@@ -70,6 +70,16 @@ class StorageSQLite(StorageABC):
                 query = query.filter(RawModel.mailbox == mailbox)
             return {row[0] for row in query.all()}
 
+    def index(self, mailbox: Optional[str] = None) -> list[tuple[str, str]]:
+        """List (message_id, mailbox) pairs without loading the bodies."""
+        with self._session_factory() as session:
+            query = session.query(RawModel.message_id, RawModel.mailbox)
+
+            if mailbox:
+                query = query.filter(RawModel.mailbox == mailbox)
+
+            return [(row[0], row[1]) for row in query.distinct().all()]
+
     def uids(self, mailbox: str) -> set[str]:
         """Return stored IMAP UIDs for a mailbox."""
         with self._session_factory() as session:
