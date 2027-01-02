@@ -1,7 +1,7 @@
 {
   "name": "email-profile",
   "displayName": "email-profile",
-  "version": "1.0.0",
+  "version": "1.4.0",
   "description": "Read, search, organize and send email from your AI client — one IMAP/SMTP account, exposed as MCP tools with skills that keep the model from sending before you approve.",
   "author": {
     "name": "Fernando Celmer",

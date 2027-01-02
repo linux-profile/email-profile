@@ -3,7 +3,7 @@
   "name": "io.github.linux-profile/email-profile",
   "title": "email-profile",
   "description": "Read, search, organize and send email from one IMAP/SMTP account.",
-  "version": "1.0.0",
+  "version": "1.4.0",
   "websiteUrl": "https://linux-profile.github.io/email-profile/nav/advanced/mcp-server/",
   "repository": {
     "url": "https://github.com/linux-profile/email-profile",
@@ -14,7 +14,7 @@
       "registryType": "pypi",
       "registryBaseUrl": "https://pypi.org",
       "identifier": "email-profile[mcp]",
-      "version": "1.0.0",
+      "version": "1.4.0",
       "runtimeHint": "uvx",
       "transport": { "type": "stdio" },
       "packageArguments": [
