@@ -26,6 +26,8 @@ Expected variables:
 EMAIL_USERNAME=user@example.com
 EMAIL_PASSWORD=app_password
 EMAIL_SERVER=imap.example.com  # optional, auto-discovered
+EMAIL_PORT=993                 # optional
+EMAIL_SSL=true                 # optional
 ```
 
 ## Full Code
