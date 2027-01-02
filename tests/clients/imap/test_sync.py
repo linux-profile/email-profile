@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 from email_profile import Email, StorageSQLite
 from email_profile.clients.imap.sync import Sync
+from email_profile.serializers.raw import RawSerializer
 from tests.conftest import SAMPLE_RFC822, make_fake_client
 
 
@@ -157,7 +158,7 @@ class TestSyncWithoutMessageId(_SyncTest):
         self.assertEqual(result.inserted, 1)
         self.assertEqual(result.skipped, 0)
 
-    def test_message_without_id_is_not_downloaded_twice(self):
+    def test_message_without_id_is_not_stored_twice(self):
         self.sync.sync(self.app.inbox, self.storage)
 
         second = self.sync.sync(self.app.inbox, self.storage)
@@ -165,6 +166,18 @@ class TestSyncWithoutMessageId(_SyncTest):
         self.assertEqual(second.inserted, 0)
         self.assertEqual(second.updated, 0)
         self.assertEqual(second.skipped, 1)
+
+    def test_new_message_reusing_a_stored_uid_is_saved(self):
+        self.storage.save(
+            RawSerializer(
+                message_id="<old@x>", uid="1", mailbox="INBOX", file=b"old"
+            )
+        )
+
+        result = self.sync.sync(self.app.inbox, self.storage)
+
+        self.assertEqual(result.skipped, 0)
+        self.assertEqual(result.updated, 1)
 
 
 class TestFoldedMessageId(_SyncTest):
