@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.3.2 — 2027-01-02
+
+### Bug Fixes
+- **deps:** bump certifi in poetry.lock to patch a critical alert (#116) (#119)
+
+### CI
+- **publish:** publish to PyPI through workflow_dispatch (#121)
+
+### Chores
+- **platform:** install the platform (#120)
+
 ## v1.3.1
 
 ### What's Changed
