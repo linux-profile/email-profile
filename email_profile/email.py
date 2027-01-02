@@ -150,6 +150,7 @@ class Email:
         *,
         port_var: str = "EMAIL_IMAP_PORT",
         ssl_var: str = "EMAIL_IMAP_SSL",
+        storage: Optional[StorageABC] = None,
     ) -> Email:
         """Read credentials from env or .env; auto-discover if missing."""
         creds = EmailFactories.from_env(
@@ -166,6 +167,7 @@ class Email:
             password=creds.password,
             port=creds.port,
             ssl=creds.ssl,
+            storage=storage,
         )
 
     def connect(self) -> Email:
