@@ -36,13 +36,13 @@ gitGraph
     commit id: "start dev"
     branch feature/6
     checkout feature/6
-    commit id: "FEATURE-#6"
-    commit id: "BUG-#6"
+    commit id: "feat: add sync"
+    commit id: "fix: parse UID"
     checkout develop
     merge feature/6 id: "PR #7"
     branch docs/8
     checkout docs/8
-    commit id: "DOCS-#8"
+    commit id: "docs: add guide"
     checkout develop
     merge docs/8 id: "PR develop"
     checkout master
@@ -56,7 +56,7 @@ All branches must be created **from `develop`**:
 | Type | Pattern | Example |
 |------|---------|---------|
 | Feature | `feature/<ISSUE-NUMBER>` | `feature/6` |
-| Bug Fix | `bug/<ISSUE-NUMBER>` | `bug/12` |
+| Bug Fix | `bugfix/<ISSUE-NUMBER>` | `bugfix/12` |
 | Documentation | `docs/<ISSUE-NUMBER>` | `docs/8` |
 
 ### Creating a Branch
@@ -69,33 +69,20 @@ git checkout -b feature/123
 
 ## Commit Style
 
-Every commit must follow the format:
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/). CI checks every pull request.
 
 ```
-<emoji> <TYPE>-#<ISSUE-NUMBER>: <Description>
+<type>(<scope>): <description> (#<ISSUE-NUMBER>)
 ```
 
-| Icon | Type | Description |
-|------|------|-------------|
-| ⚙️ | FEATURE | New feature |
-| 📝 | PEP8 | Formatting fixes following PEP8 |
-| 📌 | ISSUE | Reference to issue |
-| 🪲 | BUG | Bug fix |
-| 📘 | DOCS | Documentation changes |
-| 📦 | PyPI | PyPI releases |
-| ❤️️ | TEST | Automated tests |
-| ⬆️ | CI/CD | Changes in continuous integration/delivery |
-| ⚠️ | SECURITY | Security improvements |
+Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 
 ### Examples
 
 ```
-⚙️ FEATURE-#6: Add sync and restore with parallel fetch
-🪲 BUG-#6: Fix UID extraction from IMAP fetch response
-📘 DOCS-#6: Add MkDocs Material documentation
-📝 PEP8-#6: Apply ruff format to sync module
-❤️ TEST-#6: Add tests for storage backend
-📦 PyPI-#6: Add rich dependency
+feat(sync): add parallel fetch (#6)
+fix(imap): parse the UID in fetch responses (#12)
+docs(readme): list the supported providers (#8)
 ```
 
 ## Pull Requests
