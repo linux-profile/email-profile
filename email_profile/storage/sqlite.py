@@ -70,6 +70,16 @@ class StorageSQLite(StorageABC):
                 query = query.filter(RawModel.mailbox == mailbox)
             return {row[0] for row in query.all()}
 
+    def index(self, mailbox: Optional[str] = None) -> list[tuple[str, str]]:
+        """List (message_id, mailbox) pairs without loading the bodies."""
+        with self._session_factory() as session:
+            query = session.query(RawModel.message_id, RawModel.mailbox)
+
+            if mailbox:
+                query = query.filter(RawModel.mailbox == mailbox)
+
+            return [(row[0], row[1]) for row in query.distinct().all()]
+
     def uids(self, mailbox: str) -> set[str]:
         """Return stored IMAP UIDs for a mailbox."""
         with self._session_factory() as session:
@@ -114,12 +124,19 @@ class StorageSQLite(StorageABC):
 
     def get(self, message_id: str) -> Optional[RawSerializer]:
         """Retrieve the RFC822 source by email id."""
+        return self._first(RawModel.message_id == message_id)
+
+    def get_from(
+        self, message_id: str, mailbox: str
+    ) -> Optional[RawSerializer]:
+        """Retrieve the copy of an email held by one mailbox."""
+        return self._first(
+            RawModel.message_id == message_id, RawModel.mailbox == mailbox
+        )
+
+    def _first(self, *criteria) -> Optional[RawSerializer]:
         with self._session_factory() as session:
-            row = (
-                session.query(RawModel)
-                .filter(RawModel.message_id == message_id)
-                .first()
-            )
+            row = session.query(RawModel).filter(*criteria).first()
 
             if row is None:
                 return None

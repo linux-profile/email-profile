@@ -408,6 +408,8 @@ Any server with DNS SRV or MX records is also detected automatically.
 EMAIL_USERNAME=user@example.com
 EMAIL_PASSWORD=app_password
 EMAIL_SERVER=imap.example.com   # optional, auto-discovered
+EMAIL_IMAP_PORT=993                  # optional
+EMAIL_IMAP_SSL=true                  # optional
 
 EMAIL_MCP_ALLOW_SEND=false      # MCP server only
 EMAIL_MCP_ALLOW_DELETE=false

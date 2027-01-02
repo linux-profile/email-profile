@@ -13,6 +13,10 @@ Your storage must implement 4 methods:
 | `ids(mailbox=None)` | Return all stored message_ids. Filter by mailbox if provided. | During `restore()` to iterate all emails |
 | `uids(mailbox)` | Return all stored IMAP UIDs for a mailbox. | During `sync()` to skip already downloaded emails |
 
+One method is optional. `index(mailbox=None)` returns `(message_id, mailbox)` pairs, which `restore()` uses to plan the upload. The default reads each email through `get()`; override it to read only those two fields.
+
+`get_from(message_id, mailbox)` is optional too. `restore()` calls it to read the copy held by one mailbox, and the default falls back to `get()`.
+
 ## The Data Model
 
 Every email is stored as a [`RawSerializer`](../reference/raw-serializer.md):

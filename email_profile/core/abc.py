@@ -54,11 +54,33 @@ class StorageABC(ABC):
         """Retrieve the RFC822 source by email id. None if not stored."""
         ...
 
+    def get_from(
+        self, message_id: str, mailbox: str
+    ) -> Optional[RawSerializer]:
+        """Retrieve the copy of an email held by one mailbox.
+
+        Backends that keep a message in several mailboxes should override it.
+        """
+        return self.get(message_id)
+
     @abstractmethod
     def ids(self, mailbox: Optional[str] = None) -> set[str]: ...
 
     @abstractmethod
     def uids(self, mailbox: str) -> set[str]: ...
+
+    def index(self, mailbox: Optional[str] = None) -> list[tuple[str, str]]:
+        """List (message_id, mailbox) pairs of the stored emails.
+
+        Backends should override it to avoid loading every message.
+        """
+        rows = (self.get(message_id) for message_id in self.ids())
+
+        return [
+            (row.message_id, row.mailbox)
+            for row in rows
+            if row is not None and (not mailbox or row.mailbox == mailbox)
+        ]
 
 
 class ImapClientABC(ABC):

@@ -14,6 +14,7 @@ from rich.progress import Progress
 from email_profile.clients.imap.client import ImapClient
 from email_profile.clients.imap.fetch import F, Fetch
 from email_profile.clients.imap.mailbox import MailBox
+from email_profile.clients.imap.pool import ImapClientPool
 from email_profile.core.abc import SyncResult
 from email_profile.serializers.raw import RawSerializer
 
@@ -55,16 +56,8 @@ class Sync:
             task = None
 
             for attempt in range(retries):
-                session = ImapClient(
-                    server=self._session.server,
-                    user=self._session.user,
-                    password=self._session.password,
-                    port=self._session.port,
-                    ssl=self._session.ssl,
-                )
-
                 try:
-                    session.connect()
+                    session = pool.get()
                 except Exception as exc:
                     if attempt < retries - 1:
                         time.sleep(2**attempt)
@@ -111,6 +104,8 @@ class Sync:
 
                     return result
                 except Exception as exc:
+                    pool.discard()
+
                     if attempt < retries - 1:
                         time.sleep(2**attempt)
                         continue
@@ -122,18 +117,17 @@ class Sync:
                             f"  [red]✗[/] {name} — sync failed: {exc}"
                         )
                     return SyncResult(mailbox=name)
-                finally:
-                    session.close()
 
             return SyncResult(mailbox=name)
 
         with (
             progress,
+            ImapClientPool(self._session) as pool,
             ThreadPoolExecutor(
                 max_workers=min(max_workers, len(names))
-            ) as pool,
+            ) as workers,
         ):
-            futures = {pool.submit(sync_one, name): name for name in names}
+            futures = {workers.submit(sync_one, name): name for name in names}
             for future in as_completed(futures):
                 combined = combined.merge(future.result())
 
@@ -157,12 +151,17 @@ class Sync:
             return result
 
         if skip_duplicates:
-            existing_ids = storage.ids(mailbox.name)
+            existing_ids = {mid.strip() for mid in storage.ids(mailbox.name)}
+            existing_uids = storage.uids(mailbox.name)
             server_msg_ids = Fetch.fetch_message_ids(client, server_uids)
             new_uids = [
                 uid
-                for uid, mid in server_msg_ids.items()
-                if mid not in existing_ids
+                for uid in server_uids
+                if (
+                    server_msg_ids[uid] not in existing_ids
+                    if uid in server_msg_ids
+                    else uid not in existing_uids
+                )
             ]
         else:
             new_uids = server_uids

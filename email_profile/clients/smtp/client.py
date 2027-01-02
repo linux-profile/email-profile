@@ -5,6 +5,7 @@ from __future__ import annotations
 import mimetypes
 import smtplib
 from email.message import EmailMessage
+from email.utils import make_msgid
 from pathlib import Path
 from typing import Optional, Union
 
@@ -51,6 +52,8 @@ def _build_message(
         for name, value in headers.items():
             msg[name] = value
 
+    _ensure_message_id(msg, sender)
+
     msg.set_content(body or "")
 
     if html:
@@ -60,6 +63,15 @@ def _build_message(
         _attach(msg, item)
 
     return msg
+
+
+def _ensure_message_id(msg: EmailMessage, sender: str) -> None:
+    if msg.get("Message-ID"):
+        return
+
+    domain = sender.rpartition("@")[2].strip(" >") or None
+    del msg["Message-ID"]
+    msg["Message-ID"] = make_msgid(domain=domain)
 
 
 def _attach(
