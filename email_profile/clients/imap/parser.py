@@ -58,13 +58,7 @@ class FetchParser:
         return str(value).strip() or None
 
     def _resolve_message_id(self) -> str:
-        msg = message_from_bytes(self._body)
-        mid = msg.get("Message-ID")
-
-        if mid:
-            return mid
-
-        return sha256(self._body).hexdigest()
+        return self._parse_message_id() or sha256(self._body).hexdigest()
 
     def raw(self) -> bytes:
         return self._body

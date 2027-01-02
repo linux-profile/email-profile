@@ -165,3 +165,23 @@ class TestSyncWithoutMessageId(_SyncTest):
         self.assertEqual(second.inserted, 0)
         self.assertEqual(second.updated, 0)
         self.assertEqual(second.skipped, 1)
+
+
+class TestFoldedMessageId(_SyncTest):
+    def test_stored_id_matches_the_server_lookup(self):
+        header = b"Message-ID:\r\n <folded@example.com>\r\n\r\n"
+
+        def side(command, *args):
+            if command.upper() == "SEARCH":
+                return ("OK", [b"1"])
+
+            meta = b"1 (UID 1 FLAGS () RFC822 {%d}" % len(header)
+            return ("OK", [(meta, header), b")"])
+
+        self.fake.uid.side_effect = side
+
+        self.sync.sync(self.app.inbox, self.storage)
+        second = self.sync.sync(self.app.inbox, self.storage)
+
+        self.assertEqual(self.storage.ids("INBOX"), {"<folded@example.com>"})
+        self.assertEqual((second.inserted, second.updated), (0, 0))
