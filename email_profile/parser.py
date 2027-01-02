@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 from datetime import datetime
 from email import message_from_bytes
 from email.header import decode_header
@@ -14,6 +15,8 @@ from typing import Optional, Union
 from pydantic import BaseModel, ConfigDict
 
 logger = logging.getLogger(__name__)
+
+_FOLD_RE = re.compile(r"\r?\n(?=[ \t])")
 
 _NAMED_HEADERS = frozenset(
     name.lower()
@@ -85,13 +88,17 @@ class ParsedBody(BaseModel):
     headers: dict[str, Union[str, list[str]]] = {}
 
 
+def _unfold(value: str) -> str:
+    return _FOLD_RE.sub("", str(value))
+
+
 def _decode_header(value: Optional[str]) -> str:
     if not value:
         return ""
 
     out = ""
 
-    for chunk, encoding in decode_header(value):
+    for chunk, encoding in decode_header(_unfold(value)):
         if isinstance(chunk, bytes):
             try:
                 out += chunk.decode(encoding or "utf-8", errors="replace")
@@ -139,7 +146,7 @@ def _coerce(value: object) -> Optional[str]:
         return None
 
     if isinstance(value, str):
-        return value
+        return _unfold(value)
 
     return _decode_header(str(value))
 
