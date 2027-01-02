@@ -124,12 +124,19 @@ class StorageSQLite(StorageABC):
 
     def get(self, message_id: str) -> Optional[RawSerializer]:
         """Retrieve the RFC822 source by email id."""
+        return self._first(RawModel.message_id == message_id)
+
+    def get_from(
+        self, message_id: str, mailbox: str
+    ) -> Optional[RawSerializer]:
+        """Retrieve the copy of an email held by one mailbox."""
+        return self._first(
+            RawModel.message_id == message_id, RawModel.mailbox == mailbox
+        )
+
+    def _first(self, *criteria) -> Optional[RawSerializer]:
         with self._session_factory() as session:
-            row = (
-                session.query(RawModel)
-                .filter(RawModel.message_id == message_id)
-                .first()
-            )
+            row = session.query(RawModel).filter(*criteria).first()
 
             if row is None:
                 return None

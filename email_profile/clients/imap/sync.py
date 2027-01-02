@@ -151,7 +151,7 @@ class Sync:
             return result
 
         if skip_duplicates:
-            existing_ids = storage.ids(mailbox.name)
+            existing_ids = {mid.strip() for mid in storage.ids(mailbox.name)}
             existing_uids = storage.uids(mailbox.name)
             server_msg_ids = Fetch.fetch_message_ids(client, server_uids)
             new_uids = [
