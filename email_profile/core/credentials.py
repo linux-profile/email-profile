@@ -8,6 +8,33 @@ from typing import Optional
 
 from email_profile.providers import resolve_imap_host
 
+_TRUE = ("1", "true", "yes", "on")
+_FALSE = ("0", "false", "no", "off")
+
+
+def _env_port(name: str) -> Optional[int]:
+    value = os.environ.get(name, "").strip()
+
+    if not value:
+        return None
+
+    if not value.isdigit() or not 0 < int(value) <= 65535:
+        raise ValueError(f"{name!r} must be a port number, got {value!r}.")
+
+    return int(value)
+
+
+def _env_ssl(name: str) -> Optional[bool]:
+    value = os.environ.get(name, "").strip().lower()
+
+    if not value:
+        return None
+
+    if value not in _TRUE + _FALSE:
+        raise ValueError(f"{name!r} must be true or false, got {value!r}.")
+
+    return value in _TRUE
+
 
 @dataclass(frozen=True)
 class Credentials:
@@ -61,6 +88,8 @@ class EmailFactories:
         *,
         port: Optional[int] = None,
         ssl: Optional[bool] = None,
+        port_var: str = "EMAIL_PORT",
+        ssl_var: str = "EMAIL_SSL",
     ) -> Credentials:
         """Read credentials from env vars (or `.env`)."""
         if load_dotenv:
@@ -77,6 +106,9 @@ class EmailFactories:
             raise KeyError(
                 f"Missing {user_var!r} or {password_var!r} in environment."
             )
+
+        port = _env_port(port_var) if port is None else port
+        ssl = _env_ssl(ssl_var) if ssl is None else ssl
 
         server = os.environ.get(server_var)
         if server:

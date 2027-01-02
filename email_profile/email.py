@@ -147,6 +147,9 @@ class Email:
         user_var: str = "EMAIL_USERNAME",
         password_var: str = "EMAIL_PASSWORD",
         load_dotenv: bool = True,
+        *,
+        port_var: str = "EMAIL_PORT",
+        ssl_var: str = "EMAIL_SSL",
     ) -> Email:
         """Read credentials from env or .env; auto-discover if missing."""
         creds = EmailFactories.from_env(
@@ -154,9 +157,15 @@ class Email:
             user_var=user_var,
             password_var=password_var,
             load_dotenv=load_dotenv,
+            port_var=port_var,
+            ssl_var=ssl_var,
         )
         return cls(
-            server=creds.server, user=creds.user, password=creds.password
+            server=creds.server,
+            user=creds.user,
+            password=creds.password,
+            port=creds.port,
+            ssl=creds.ssl,
         )
 
     def connect(self) -> Email:
