@@ -148,8 +148,8 @@ class Email:
         password_var: str = "EMAIL_PASSWORD",
         load_dotenv: bool = True,
         *,
-        port_var: str = "EMAIL_PORT",
-        ssl_var: str = "EMAIL_SSL",
+        port_var: str = "EMAIL_IMAP_PORT",
+        ssl_var: str = "EMAIL_IMAP_SSL",
     ) -> Email:
         """Read credentials from env or .env; auto-discover if missing."""
         creds = EmailFactories.from_env(

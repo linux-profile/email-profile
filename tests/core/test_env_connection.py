@@ -20,32 +20,36 @@ class TestEnvConnection(TestCase):
         creds = _read(
             {
                 "EMAIL_SERVER": "127.0.0.1",
-                "EMAIL_PORT": "1143",
-                "EMAIL_SSL": "false",
+                "EMAIL_IMAP_PORT": "1143",
+                "EMAIL_IMAP_SSL": "false",
             }
         )
 
         self.assertEqual((creds.port, creds.ssl), (1143, False))
 
     def test_port_and_ssl_override_discovery(self):
-        creds = _read({"EMAIL_PORT": "143", "EMAIL_SSL": "0"})
+        creds = _read({"EMAIL_IMAP_PORT": "143", "EMAIL_IMAP_SSL": "0"})
 
         self.assertEqual((creds.port, creds.ssl), (143, False))
 
     def test_empty_values_keep_defaults(self):
         creds = _read(
-            {"EMAIL_SERVER": "imap.x", "EMAIL_PORT": "", "EMAIL_SSL": ""}
+            {
+                "EMAIL_SERVER": "imap.x",
+                "EMAIL_IMAP_PORT": "",
+                "EMAIL_IMAP_SSL": "",
+            }
         )
 
         self.assertEqual((creds.port, creds.ssl), (993, True))
 
     def test_argument_wins_over_variable(self):
-        creds = _read({"EMAIL_PORT": "1143"}, port=2000)
+        creds = _read({"EMAIL_IMAP_PORT": "1143"}, port=2000)
 
         self.assertEqual(creds.port, 2000)
 
     def test_invalid_values_raise(self):
-        for extra in ({"EMAIL_PORT": "abc"}, {"EMAIL_SSL": "maybe"}):
+        for extra in ({"EMAIL_IMAP_PORT": "abc"}, {"EMAIL_IMAP_SSL": "maybe"}):
             with self.subTest(extra=extra), self.assertRaises(ValueError):
                 _read(extra)
 

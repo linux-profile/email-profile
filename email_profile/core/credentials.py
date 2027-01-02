@@ -88,8 +88,8 @@ class EmailFactories:
         *,
         port: Optional[int] = None,
         ssl: Optional[bool] = None,
-        port_var: str = "EMAIL_PORT",
-        ssl_var: str = "EMAIL_SSL",
+        port_var: str = "EMAIL_IMAP_PORT",
+        ssl_var: str = "EMAIL_IMAP_SSL",
     ) -> Credentials:
         """Read credentials from env vars (or `.env`)."""
         if load_dotenv:
