@@ -150,18 +150,17 @@ class Sync:
         if client is None:
             return result
 
+        existing_ids: set[str] = set()
+        anonymous: set[str] = set()
+
         if skip_duplicates:
             existing_ids = {mid.strip() for mid in storage.ids(mailbox.name)}
-            existing_uids = storage.uids(mailbox.name)
             server_msg_ids = Fetch.fetch_message_ids(client, server_uids)
+            anonymous = set(server_uids) - set(server_msg_ids)
             new_uids = [
                 uid
                 for uid in server_uids
-                if (
-                    server_msg_ids[uid] not in existing_ids
-                    if uid in server_msg_ids
-                    else uid not in existing_uids
-                )
+                if server_msg_ids.get(uid) not in existing_ids
             ]
         else:
             new_uids = server_uids
@@ -185,6 +184,14 @@ class Sync:
 
         for entry in fetch.parsed(new_uids):
             done += 1
+
+            if entry.uid in anonymous and entry.message_id in existing_ids:
+                result.skipped += 1
+
+                if on_progress is not None:
+                    on_progress(done, total)
+
+                continue
 
             raw = RawSerializer(
                 message_id=entry.message_id,

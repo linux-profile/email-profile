@@ -60,3 +60,11 @@ class TestEnvConnection(TestCase):
             app = Email.from_env(load_dotenv=False)
 
         self.assertEqual((app.port, app.ssl), (1143, False))
+
+    def test_client_uses_the_given_storage(self):
+        storage = object()
+
+        with patch.dict(os.environ, BASE, clear=True):
+            app = Email.from_env(load_dotenv=False, storage=storage)
+
+        self.assertIs(app.storage, storage)
