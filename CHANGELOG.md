@@ -1,5 +1,23 @@
 # Changelog
 
+## v1.4.0 — 2027-01-02
+
+### Features
+- **credentials:** name the port and SSL variables after IMAP (#132)
+- **credentials:** read port and SSL from the environment (#126)
+
+### Bug Fixes
+- folded Message-ID and per-mailbox restore (#131)
+- **sync:** store messages that have no Message-ID (#125)
+
+### Performance
+- **imap:** reuse one connection per worker in sync and restore (#129)
+- **restore:** plan the upload without loading message bodies (#127)
+
+### Tests
+- cover connection, SMTP, sync and malformed data failures (#130)
+- **providers:** cover every known provider and MX hint (#128)
+
 ## v1.3.2 — 2027-01-02
 
 ### Bug Fixes
