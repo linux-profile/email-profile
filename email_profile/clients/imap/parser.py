@@ -50,14 +50,12 @@ class FetchParser:
         return None
 
     def _parse_message_id(self) -> Optional[str]:
-        text = self._decode(self._body)
+        value = message_from_bytes(self._body).get("Message-ID")
 
-        for line in text.splitlines():
-            if line.lower().startswith("message-id:"):
-                value = line.split(":", 1)[1].strip()
-                return value or None
+        if value is None:
+            return None
 
-        return None
+        return str(value).strip() or None
 
     def _resolve_message_id(self) -> str:
         msg = message_from_bytes(self._body)

@@ -14,6 +14,7 @@ from email_profile.clients.smtp.client import (
     AttachmentLike,
     SmtpClient,
     _build_message,
+    _ensure_message_id,
 )
 from email_profile.providers import resolve_smtp_host
 
@@ -79,9 +80,13 @@ class Sender:
         save_to_sent: bool = True,
     ) -> None:
         """Send a pre-built EmailMessage."""
-        if not message.get("From"):
+        if not message.get("From") or not message.get("Message-ID"):
             message = copy.deepcopy(message)
-            message["From"] = self._session.user
+
+            if not message.get("From"):
+                message["From"] = self._session.user
+
+            _ensure_message_id(message, self._session.user)
 
         to = message.get("To", "")
 

@@ -128,3 +128,40 @@ class TestSyncSingleMailbox(_SyncTest):
 
         self.assertTrue(result.has_errors)
         self.assertEqual(result.inserted, 0)
+
+
+NO_ID_RFC822 = b"From: a@example.com\r\nSubject: No id\r\n\r\nHi.\r\n"
+
+
+class TestSyncWithoutMessageId(_SyncTest):
+    def setUp(self):
+        super().setUp()
+
+        def side(command, *args):
+            cmd = command.upper()
+
+            if cmd == "SEARCH":
+                return ("OK", [b"1"])
+
+            if cmd == "FETCH" and "HEADER.FIELDS" in args[-1]:
+                return ("OK", [(b"1 (UID 1 BODY[HEADER] {2}", b"\r\n"), b")"])
+
+            header = b"1 (UID 1 FLAGS () RFC822 {%d}" % len(NO_ID_RFC822)
+            return ("OK", [(header, NO_ID_RFC822), b")"])
+
+        self.fake.uid.side_effect = side
+
+    def test_message_without_id_is_stored(self):
+        result = self.sync.sync(self.app.inbox, self.storage)
+
+        self.assertEqual(result.inserted, 1)
+        self.assertEqual(result.skipped, 0)
+
+    def test_message_without_id_is_not_downloaded_twice(self):
+        self.sync.sync(self.app.inbox, self.storage)
+
+        second = self.sync.sync(self.app.inbox, self.storage)
+
+        self.assertEqual(second.inserted, 0)
+        self.assertEqual(second.updated, 0)
+        self.assertEqual(second.skipped, 1)
