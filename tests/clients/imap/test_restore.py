@@ -158,3 +158,29 @@ class TestServerMessageIds(_RestoreTest):
         ids = _server_message_ids(self.app._session.client, "INBOX")
 
         self.assertEqual(ids, {sha256(body).hexdigest()})
+
+
+class TestRestoreSameIdInTwoMailboxes(_RestoreTest):
+    def test_each_mailbox_gets_its_own_copy(self):
+        for uid, mailbox, body in (
+            ("1", "INBOX", b"in"),
+            ("2", "Sent", b"out"),
+        ):
+            self.storage.save(
+                RawSerializer(
+                    message_id="<same@x>",
+                    uid=uid,
+                    mailbox=mailbox,
+                    file=body,
+                )
+            )
+
+        Restore.restore_mailbox(
+            self.app._session,
+            "Sent",
+            ["<same@x>"],
+            storage=self.storage,
+            skip_duplicates=False,
+        )
+
+        self.assertEqual(self.fake.append.call_args.args[-1], b"out")

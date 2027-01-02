@@ -54,6 +54,15 @@ class StorageABC(ABC):
         """Retrieve the RFC822 source by email id. None if not stored."""
         ...
 
+    def get_from(
+        self, message_id: str, mailbox: str
+    ) -> Optional[RawSerializer]:
+        """Retrieve the copy of an email held by one mailbox.
+
+        Backends that keep a message in several mailboxes should override it.
+        """
+        return self.get(message_id)
+
     @abstractmethod
     def ids(self, mailbox: Optional[str] = None) -> set[str]: ...
 

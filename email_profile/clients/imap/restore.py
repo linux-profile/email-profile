@@ -156,15 +156,15 @@ class Restore:
         skipped = 0
 
         for mid in message_ids:
-            if skip_duplicates and mid in server_ids:
+            if skip_duplicates and mid.strip() in server_ids:
                 skipped += 1
                 continue
 
-            raw = storage.get(mid)
+            raw = storage.get_from(mid, box_name)
             if raw is None or not raw.file:
                 continue
 
-            server_ids.add(mid)
+            server_ids.add(mid.strip())
 
             date = EmailParser(raw.file).date()
             session.mailboxes[box_name].append(
